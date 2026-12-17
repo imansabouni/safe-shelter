@@ -63,6 +63,10 @@ const VolumeX = LucideVolumeX as any;
 
 const { width, height } = Dimensions.get('window');
 
+// Number the offline SMS fallback is sent to. Set EXPO_PUBLIC_SOS_SMS_NUMBER at build time
+// to point it at the coordination center instead of the default.
+const SOS_SMS_NUMBER = process.env.EXPO_PUBLIC_SOS_SMS_NUMBER || '05364311234';
+
 interface SOSScreenProps {
   navigation: {
     navigate: (screen: string) => void;
@@ -544,8 +548,10 @@ export default function SOSScreen({
               <TouchableOpacity
                 style={[styles.submitRequestBtn, { backgroundColor: '#3B82F6', marginTop: 0 }]}
                 onPress={() => {
-                  const phoneNumber = '05364311234';
-                  const msg = `ACİL YARDIM!\nTalep: ${getTypeLabel()}\nDurum: ${description || 'Belirtilmedi'}\nKonum: ${locationName}\nHarita: https://maps.google.com/?q=${coords?.latitude},${coords?.longitude}`;
+                  const phoneNumber = SOS_SMS_NUMBER;
+                  // Only add a map link when we actually have a position (it used to send "undefined,undefined").
+                  const mapLine = coords ? `\nHarita: https://maps.google.com/?q=${coords.latitude},${coords.longitude}` : '';
+                  const msg = `ACİL YARDIM!\nTalep: ${getTypeLabel()}\nDurum: ${description || 'Belirtilmedi'}\nKonum: ${locationName}${mapLine}`;
                   const url = Platform.OS === 'ios' ? `sms:${phoneNumber}&body=${encodeURIComponent(msg)}` : `sms:${phoneNumber}?body=${encodeURIComponent(msg)}`;
                   Linking.openURL(url).catch(e => console.log('SMS Error', e));
                   
