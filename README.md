@@ -116,17 +116,17 @@ Safe_Shelter
 
 ## 🌐 Web Screenshots
 
-| Login | Dashboard |
-|--------|-----------|
-| ![](assets/images/web-login.png) | ![](assets/images/web-dashboard.png) |
-
 | Shelters | Resources |
 |----------|-----------|
-| ![](assets/images/web-shelters.png) | ![](assets/images/web-resources.png) |
+| ![Shelters](assets/images/shelter_web.png) | ![Resources](assets/images/Resources_web.png) |
 
-| Families |
-|----------|
-| ![](assets/images/web-families.png) |
+| Families | Emergency Requests |
+|----------|--------------------|
+| ![Families](assets/images/family_web.png) | ![Emergency requests](assets/images/emergency_web.png) |
+
+| Invite User |
+|-------------|
+| ![Invite user](assets/images/invite_web.png) |
 
 ---
 
@@ -134,15 +134,15 @@ Safe_Shelter
 
 | Home | Offline Map |
 |------|-------------|
-| ![](assets/images/mobile-home.png) | ![](assets/images/mobile-offline-map.png) |
+| ![Home](assets/images/home_mobile.png) | ![Offline map](assets/images/offlineMap_mobile.png) |
 
-| QR Scanner | Smart Card |
-|-----------|------------|
-| ![](assets/images/mobile-qr-scanner.png) | ![](assets/images/mobile-smart-card.png) |
+| Internal Shelter Map | Family |
+|----------------------|--------|
+| ![Internal shelter map](assets/images/InternalMap_mobile.png) | ![Family](assets/images/family_mobile.png) |
 
-| Navigation |
-|------------|
-| ![](assets/images/mobile-navigation.png) |
+| Friends |
+|---------|
+| ![Friends](assets/images/friends_mobile.png) |
 
 ---
 
