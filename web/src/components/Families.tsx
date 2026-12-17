@@ -16,7 +16,7 @@ export default function Families() {
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
   useEffect(() => {
-    axios.get('http://127.0.0.1:8000/api/cards')
+    axios.get('/cards')
       .then(res => setFamilies(res.data || []))
       .catch(err => console.error('Error fetching cards:', err));
   }, []);

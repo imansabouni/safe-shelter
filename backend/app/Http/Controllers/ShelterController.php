@@ -79,15 +79,17 @@ class ShelterController extends Controller
     ===================================================== */
     public function nearby(Request $request)
     {
-        $lat = $request->lat;
-        $lng = $request->lng;
-
-        if (!$lat || !$lng) {
+        // lat/lng sorguya doğrudan yazıldığı için yalnızca geçerli sayılar kabul edilir (SQL injection koruması)
+        if (!is_numeric($request->lat) || !is_numeric($request->lng)
+            || abs((float) $request->lat) > 90 || abs((float) $request->lng) > 180) {
             return response()->json([
                 'success' => false,
-                'message' => 'Konum bilgisi eksik.'
+                'message' => 'Konum bilgisi eksik veya geçersiz.'
             ], 400);
         }
+
+        $lat = (float) $request->lat;
+        $lng = (float) $request->lng;
 
         // MAIN shelters
         $mainShelters = Shelter::where('status', 'open')
@@ -595,15 +597,17 @@ public function update(Request $request, $id)
     ===================================================== */
     public function evacuationPath(Request $request)
     {
-        $lat = $request->lat;
-        $lng = $request->lng;
-
-        if (!$lat || !$lng) {
+        // lat/lng sorguya doğrudan yazıldığı için yalnızca geçerli sayılar kabul edilir (SQL injection koruması)
+        if (!is_numeric($request->lat) || !is_numeric($request->lng)
+            || abs((float) $request->lat) > 90 || abs((float) $request->lng) > 180) {
             return response()->json([
                 'success' => false,
-                'message' => 'Konum bilgisi eksik.'
+                'message' => 'Konum bilgisi eksik veya geçersiz.'
             ], 400);
         }
+
+        $lat = (float) $request->lat;
+        $lng = (float) $request->lng;
 
         // 1. En yakın sığınağı bul (Main veya Secondary)
         $mainShelters = Shelter::where('status', 'open')

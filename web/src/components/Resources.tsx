@@ -4,7 +4,6 @@ import { Droplet, Pill, BedDouble, Apple, Building2, Plus, Activity, Check, Flam
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAuth } from '../contexts/AuthContext';
 
-axios.defaults.baseURL = 'http://127.0.0.1:8000/api';
 
 const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
   const R = 6371;

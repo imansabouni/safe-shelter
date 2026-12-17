@@ -57,8 +57,8 @@ export default function Shelters() {
     try {
       setSecondaryLoading(true);
       const [mainRes, secondaryRes] = await Promise.all([
-        axios.get("http://127.0.0.1:8000/api/shelters"),
-        axios.get('http://127.0.0.1:8000/api/secondary-shelters')
+        axios.get("/shelters"),
+        axios.get('/secondary-shelters')
       ]);
 
       // Main Shelters Formatting
@@ -165,7 +165,7 @@ export default function Shelters() {
     e.preventDefault();
     setIsLoading(true);
     try {
-      await axios.post("http://127.0.0.1:8000/api/shelters", {
+      await axios.post("/shelters", {
         ...newShelter,
         capacity_total: parseInt(newShelter.capacity_total),
         lat: newShelter.lat ? parseFloat(newShelter.lat) : null,
@@ -197,7 +197,7 @@ export default function Shelters() {
     const newStatus = currentShelter.status === 'open' ? 'closed' : 'open';
 
     try {
-      await axios.put(`http://127.0.0.1:8000/api/shelters/${id}`, {
+      await axios.put(`/shelters/${id}`, {
         status: newStatus
       });
 

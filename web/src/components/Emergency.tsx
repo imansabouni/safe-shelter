@@ -28,7 +28,7 @@ export default function Emergency() {
 
   const fetchData = () => {
     axios
-      .get("http://127.0.0.1:8000/api/help-requests")
+      .get("/help-requests")
       .then((res) => {
         // Enforce sorting: Pending (1) -> In Progress (2) -> Resolved (3)
         const sortedData = [...res.data.data.data].sort((a, b) => {
@@ -59,7 +59,7 @@ export default function Emergency() {
     fetchData();
 
     // Fetch cards to resolve IDs to names
-    axios.get('http://127.0.0.1:8000/api/cards')
+    axios.get('/cards')
       .then(res => {
         const cards = res.data || [];
         const newMembersMap: Record<number, string> = {};
@@ -101,11 +101,11 @@ export default function Emergency() {
 
   try {
     if (newStatus === "resolved") {
-      await axios.delete("http://localhost:8000/api/help-requests/" + id);
+      await axios.delete("/help-requests/" + id);
       console.log("SUCCESSFULLY DELETED FROM BACKEND");
     } else {
       const response = await axios.put(
-        "http://localhost:8000/api/help-requests/" + id,
+        "/help-requests/" + id,
         { status: newStatus },
         {
           headers: {

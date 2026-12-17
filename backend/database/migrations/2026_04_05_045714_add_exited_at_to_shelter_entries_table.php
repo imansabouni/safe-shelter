@@ -11,9 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('shelter_entries', function (Blueprint $table) {
-    $table->timestamp('exited_at')->nullable();
-});
+        // create_shelter_entries_table bu sütunu zaten oluşturuyor; sıfırdan kurulumda tekrar eklenmez
+        if (!Schema::hasColumn('shelter_entries', 'exited_at')) {
+            Schema::table('shelter_entries', function (Blueprint $table) {
+                $table->timestamp('exited_at')->nullable();
+            });
+        }
     }
 
     /**
