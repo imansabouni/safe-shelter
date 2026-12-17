@@ -256,8 +256,10 @@ export default function NavigationRouteScreen({
 
   const fetchFriendsData = async () => {
     try {
-      // User data usually has user_code. If not, fallback to ZRICVS from mock
-      const uCode = userData?.userId || 'ZRICVS';
+      // Guests and users without a code have no friends list. (This used to fall
+      // back to a fixed test code, which showed another person's friends.)
+      const uCode = userData?.user_code || userData?.userId;
+      if (!uCode || uCode === 'GUEST') return;
       const res = await api.get(`/friends/${uCode}`);
       const data = res.data;
       setAllFriends(data.friends || []);

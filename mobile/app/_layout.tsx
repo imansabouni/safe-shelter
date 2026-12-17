@@ -36,6 +36,7 @@ export default function RootLayout() {
         <NavigationThemeProvider value={DarkTheme}>
           <Stack screenOptions={{ headerShown: false }} />
           <GlobalAlertBanner />
+          <NetworkStatusBanner />
         </NavigationThemeProvider>
       </AppProvider>
     </ThemeProvider>
@@ -47,6 +48,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../src/context/AppContext';
 import { Bell as LucideBell } from 'lucide-react-native';
 const BellIcon = LucideBell as any;
+
+import OnlineStatusNotification from '../src/components/OnlineStatusNotification';
+
+function NetworkStatusBanner() {
+  const { language, pendingSosRequests } = useApp();
+  return <OnlineStatusNotification language={language} pendingCount={pendingSosRequests.length} />;
+}
 
 function GlobalAlertBanner() {
   const { globalAlert, setGlobalAlert } = useApp();

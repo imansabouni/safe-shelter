@@ -9,7 +9,7 @@ export default function Donation() {
 
   return (
     <DonationScreen 
-      userData={userData} 
+      userData={userData ?? undefined} 
       language={language} 
       navigation={navigation as any} 
     />

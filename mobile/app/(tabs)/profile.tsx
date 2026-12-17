@@ -17,7 +17,7 @@ export default function ProfileTab() {
 
   return (
     <SmartCardScreen 
-      userData={userData} 
+      userData={userData ?? undefined} 
       language={language} 
       navigation={navigationProxy as any} 
     />

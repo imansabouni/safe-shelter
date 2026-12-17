@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import api from '../api/api';
 import { UserData } from '../types/user';
 
@@ -23,6 +24,19 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+// Saved on the device so a login, the chosen language and unsent SOS requests
+// survive the app being closed (important when there is no internet).
+const STORAGE_KEYS = {
+  user: 'safeshelter:user',
+  language: 'safeshelter:language',
+  pendingSos: 'safeshelter:pendingSos',
+};
+
+const isNetworkError = (err: any) =>
+  !err?.response ||
+  err.code === 'ECONNABORTED' ||
+  String(err?.message || '').toLowerCase().includes('network');
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [userData, setUserData] = useState<UserData | null>(null);
   const [language, setLanguage] = useState<'tr' | 'en' | 'ar'>('tr');
@@ -32,6 +46,48 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [hasPromptedHealth, setHasPromptedHealth] = useState(false);
   const [pendingSosRequests, setPendingSosRequests] = useState<any[]>([]);
   const pendingSosRequestsRef = useRef(pendingSosRequests);
+  const isSyncingRef = useRef(false);
+  const [storageLoaded, setStorageLoaded] = useState(false);
+
+  // Restore saved state once at startup.
+  useEffect(() => {
+    (async () => {
+      try {
+        const [[, user], [, lang], [, pending]] = await AsyncStorage.multiGet([
+          STORAGE_KEYS.user,
+          STORAGE_KEYS.language,
+          STORAGE_KEYS.pendingSos,
+        ]);
+        if (user) setUserData(JSON.parse(user));
+        if (lang === 'tr' || lang === 'en' || lang === 'ar') setLanguage(lang);
+        if (pending) {
+          const saved = JSON.parse(pending);
+          if (Array.isArray(saved)) setPendingSosRequests(saved);
+        }
+      } catch (e) {
+        console.log('Could not restore saved state:', e);
+      } finally {
+        setStorageLoaded(true);
+      }
+    })();
+  }, []);
+
+  // Keep storage in sync (only after the first restore, so we never overwrite it with empty state).
+  useEffect(() => {
+    if (!storageLoaded) return;
+    if (userData) AsyncStorage.setItem(STORAGE_KEYS.user, JSON.stringify(userData)).catch(() => {});
+    else AsyncStorage.removeItem(STORAGE_KEYS.user).catch(() => {});
+  }, [userData, storageLoaded]);
+
+  useEffect(() => {
+    if (!storageLoaded) return;
+    AsyncStorage.setItem(STORAGE_KEYS.language, language).catch(() => {});
+  }, [language, storageLoaded]);
+
+  useEffect(() => {
+    if (!storageLoaded) return;
+    AsyncStorage.setItem(STORAGE_KEYS.pendingSos, JSON.stringify(pendingSosRequests)).catch(() => {});
+  }, [pendingSosRequests, storageLoaded]);
 
   useEffect(() => {
     pendingSosRequestsRef.current = pendingSosRequests;
@@ -94,36 +150,39 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // Poll for nearby friends every 5 minutes (as requested)
     const friendTimer = setInterval(checkNearbyFriends, 300000);
     
-    // Offline queue processing every 5 seconds
+    // Offline queue processing every 5 seconds.
+    // isSyncingRef stops a new run from starting while the previous one is still
+    // waiting on the server, which used to send the same SOS request several times.
     const offlineSyncTimer = setInterval(async () => {
       const currentRequests = pendingSosRequestsRef.current;
-      if (currentRequests.length > 0) {
-        console.log(`Attempting to sync ${currentRequests.length} offline SOS requests...`);
-        let remaining = [...currentRequests];
-        let syncedCount = 0;
-        
+      if (currentRequests.length === 0 || isSyncingRef.current) return;
+      isSyncingRef.current = true;
+
+      const done: any[] = [];
+      let syncedCount = 0;
+      try {
         for (const req of currentRequests) {
           try {
             await api.post('help-requests', req);
-            console.log("Successfully synced offline SOS request!");
+            done.push(req);
             syncedCount++;
-            remaining = remaining.filter(r => r !== req);
           } catch (err: any) {
-            const isStillOffline = !err.response || err.message === 'Network Error' || err.message?.toLowerCase().includes('network') || err.code === 'ECONNABORTED';
-            if (!isStillOffline) {
-              remaining = remaining.filter(r => r !== req);
-              console.log("SOS sync error (removed from queue):", err.message);
-            }
+            if (isNetworkError(err)) break; // still offline: keep the rest for later
+            done.push(req); // server rejected it: drop it so the queue does not get stuck
+            console.log('SOS sync error (removed from queue):', err.message);
           }
         }
-        
-        if (syncedCount > 0) {
-          setPendingSosRequests(remaining);
-          setGlobalAlert("İnternet bağlantısı sağlandı. Bekleyen talepleriniz gönderildi.");
-          setTimeout(() => setGlobalAlert(null), 5000);
-        } else if (remaining.length !== pendingSosRequests.length) {
-          setPendingSosRequests(remaining); // Some were removed due to non-network errors
+      } finally {
+        if (done.length > 0) {
+          // Functional update keeps requests that were added while we were syncing.
+          setPendingSosRequests(prev => prev.filter(r => !done.includes(r)));
         }
+        isSyncingRef.current = false;
+      }
+
+      if (syncedCount > 0) {
+        setGlobalAlert('İnternet bağlantısı sağlandı. Bekleyen talepleriniz gönderildi.');
+        setTimeout(() => setGlobalAlert(null), 5000);
       }
     }, 5000);
 

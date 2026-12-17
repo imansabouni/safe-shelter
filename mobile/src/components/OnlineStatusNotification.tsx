@@ -7,6 +7,7 @@ import {
   Platform,
   Dimensions
 } from 'react-native';
+import * as Network from 'expo-network';
 import { 
   Wifi as LucideWifi, 
   WifiOff as LucideWifiOff, 
@@ -20,26 +21,31 @@ const WifiOff = LucideWifiOff as any;
 const CheckCircle = LucideCheckCircle as any;
 const RefreshCw = LucideRefreshCw as any;
 
-const { width } = Dimensions.get('window');
 
 interface OnlineStatusNotificationProps {
   language: 'tr' | 'en' | 'ar';
+  /** Number of SOS requests waiting to be sent; shown while offline and synced when back online. */
+  pendingCount?: number;
 }
 
-export default function OnlineStatusNotification({ language = 'tr' }: OnlineStatusNotificationProps) {
-  // In a real native app, we would use NetInfo. 
-  // For this prototype, we'll keep the logic and mock the online state.
-  const [isOnline, setIsOnline] = useState(true); 
+export default function OnlineStatusNotification({ language = 'tr', pendingCount = 0 }: OnlineStatusNotificationProps) {
+  const network = Network.useNetworkState();
+  // Until the first reading arrives, assume online so nothing flashes at startup.
+  // isInternetReachable can be null on Android while it is still checking.
+  const isOnline = network.isConnected !== false && network.isInternetReachable !== false;
+
   const [showNotification, setShowNotification] = useState(false);
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [syncComplete, setSyncComplete] = useState(false);
-  
-  const slideAnim = useRef(new Animated.Value(-100)).current;
+  const [wasOffline, setWasOffline] = useState(false);
+  const isSyncing = isOnline && wasOffline && pendingCount > 0;
+  const syncComplete = isOnline && wasOffline && pendingCount === 0;
+
+  const slideAnim = useRef(new Animated.Value(-150)).current;
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const content = {
-    tr: { online: 'Çevrimiçi', offline: 'Çevrimdışı', onlineMessage: 'İnternet bağlantısı yeniden kuruldu', offlineMessage: 'İnternet bağlantısı kesildi. Çevrimdışı moddasınız.', syncing: 'Senkronize ediliyor...', syncComplete: 'Senkronizasyon tamamlandı', syncCompleteDesc: 'Tüm veriler güncellendi' },
-    en: { online: 'Online', offline: 'Offline', onlineMessage: 'Internet connection restored', offlineMessage: 'No internet connection. Offline mode enabled.', syncing: 'Syncing...', syncComplete: 'Sync Complete', syncCompleteDesc: 'All data updated' },
-    ar: { online: 'متصل', offline: 'غير متصل', onlineMessage: 'تم استعادة الاتصال بالإنترنت', offlineMessage: 'لا يوجد اتصال بالإنترنت. وضع عدم الاتصال مفعل.', syncing: 'جاري المزامنة...', syncComplete: 'اكتملت المزامنة', syncCompleteDesc: 'تم تحديث جميع البيانات' }
+    tr: { online: 'Çevrimiçi', offline: 'Çevrimdışı', onlineMessage: 'İnternet bağlantısı yeniden kuruldu', offlineMessage: 'İnternet bağlantısı kesildi. Çevrimdışı haritalar kullanılabilir.', pending: 'bekleyen SOS talebi, bağlantı gelince gönderilecek.', syncing: 'Bekleyen talepler gönderiliyor...', syncComplete: 'Tekrar çevrimiçisiniz', syncCompleteDesc: 'Tüm veriler güncellendi' },
+    en: { online: 'Online', offline: 'Offline', onlineMessage: 'Internet connection restored', offlineMessage: 'No internet connection. Offline maps are available.', pending: 'pending SOS request(s), will be sent when back online.', syncing: 'Sending pending requests...', syncComplete: 'Back online', syncCompleteDesc: 'All data updated' },
+    ar: { online: 'متصل', offline: 'غير متصل', onlineMessage: 'تم استعادة الاتصال بالإنترنت', offlineMessage: 'لا يوجد اتصال بالإنترنت. الخرائط بدون إنترنت متاحة.', pending: 'طلب SOS بانتظار الإرسال عند عودة الاتصال.', syncing: 'جاري إرسال الطلبات المعلقة...', syncComplete: 'عاد الاتصال', syncCompleteDesc: 'تم تحديث جميع البيانات' }
   };
 
   const t = content[language] || content.tr;
@@ -58,17 +64,26 @@ export default function OnlineStatusNotification({ language = 'tr' }: OnlineStat
       toValue: -150,
       duration: 500,
       useNativeDriver: true
-    }).start(() => setShowNotification(false));
+    }).start(() => {
+      setShowNotification(false);
+      setWasOffline(false);
+    });
   };
 
-  // Simulation effect for demo
+  // Offline: stay visible. Back online: show progress, then hide once nothing is pending.
   useEffect(() => {
-    // Initial entrance hint for the demo if needed
-    setTimeout(() => {
-      // animateIn();
-      // setTimeout(animateOut, 5000);
-    }, 2000);
-  }, []);
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    if (!isOnline) {
+      setWasOffline(true);
+      animateIn();
+    } else if (wasOffline && pendingCount === 0) {
+      hideTimer.current = setTimeout(animateOut, 3000);
+    }
+    return () => {
+      if (hideTimer.current) clearTimeout(hideTimer.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOnline, pendingCount, wasOffline]);
 
   if (!showNotification) return null;
 
@@ -97,7 +112,9 @@ export default function OnlineStatusNotification({ language = 'tr' }: OnlineStat
           {!isOnline ? t.offline : isSyncing ? t.syncing : t.syncComplete}
         </Text>
         <Text style={styles.desc}>
-          {!isOnline ? t.offlineMessage : isSyncing ? t.syncing : t.syncCompleteDesc}
+          {!isOnline
+            ? pendingCount > 0 ? `${pendingCount} ${t.pending}` : t.offlineMessage
+            : isSyncing ? t.syncing : t.syncCompleteDesc}
         </Text>
       </View>
     </Animated.View>
