@@ -176,7 +176,7 @@ function StaffLocationWidget({ isDark }: { isDark: boolean }) {
 
     const findNearest = async (lat: number, lng: number) => {
       try {
-        const res = await axios.get("http://127.0.0.1:8000/api/shelters");
+        const res = await axios.get("/shelters");
         const rawShelters = Array.isArray(res.data?.shelters) ? res.data.shelters : (Array.isArray(res.data?.data) ? res.data.data : (Array.isArray(res.data) ? res.data : []));
         
         let minDistance = Infinity;

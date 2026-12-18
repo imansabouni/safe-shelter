@@ -97,15 +97,14 @@ export default function FamilyScreen({
   const fetchFamilyData = async () => {
     try {
       setLoading(true);
-      const response = await api.get('cards');
-      const cards = response.data;
-      
-      if (cards && cards.length > 0) {
-        const targetFamilyCode = userData?.family_code;
-        const card = targetFamilyCode 
-          ? cards.find((c: any) => c.family_code === targetFamilyCode) || cards[0]
-          : cards[0];
-          
+      // Yalnızca bu kullanıcının ailesi istenir; başka ailelerin verisi indirilmez.
+      const familyCode = userData?.family_code;
+      const response = familyCode
+        ? await api.get(`cards/by-code/${encodeURIComponent(familyCode)}`)
+        : null;
+      const card = response?.data;
+
+      if (card && Array.isArray(card.members)) {
         setCardData(card);
         const mappedMembers = card.members.map((m: any) => {
           let memberLat = parseFloat(m.latitude || m.lat || m.shelter?.latitude || m.shelter?.lat || 0);

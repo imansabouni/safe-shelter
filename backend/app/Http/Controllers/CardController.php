@@ -273,6 +273,26 @@ return Card::with(['members.shelter','shelter'])->get();
 }
 
 /**
+ * Tek bir aileyi aile koduyla getirir (mobil uygulama).
+ * Mobil uygulama artık tüm kartları indirmiyor; yalnızca kendi ailesini alır.
+ */
+public function showByFamilyCode($code)
+{
+    $card = Card::with(['members.shelter', 'shelter'])
+        ->where('family_code', strtoupper(trim($code)))
+        ->first();
+
+    if (!$card) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Aile bulunamadı'
+        ], 404);
+    }
+
+    return response()->json($card);
+}
+
+/**
  * QR TARAMA (Public Route Köprüsü)
  */
 public function scanQr(Request $request)

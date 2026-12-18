@@ -20,7 +20,7 @@ export default function Capacity() {
   useEffect(() => {
     // Fetch Shelters
     axios
-      .get("http://127.0.0.1:8000/api/shelters")
+      .get("/shelters")
       .then((res) => {
         setShelters(res.data.shelters);
 
@@ -34,7 +34,7 @@ export default function Capacity() {
       });
 
     // Fetch Unregistered totals for the capacity addition
-    axios.get('http://127.0.0.1:8000/api/unregistered')
+    axios.get('/unregistered')
       .then(res => {
         const entries = res.data || [];
         // Calculate the total number of unregistered people across all shelters (or map it if needed per shelter)
@@ -50,7 +50,7 @@ export default function Capacity() {
 
     // Fetch specific shelter data
     axios
-      .get(`http://127.0.0.1:8000/api/shelters/${selectedShelterId}`)
+      .get(`/shelters/${selectedShelterId}`)
       .then((res) => {
         console.log("NEW SHELTER:", res.data.shelter);
         setShelterData(res.data.shelter);
@@ -60,7 +60,7 @@ export default function Capacity() {
       });
 
     // Fetch unregistered for this specific shelter to add to the capacity
-    axios.get('http://127.0.0.1:8000/api/unregistered')
+    axios.get('/unregistered')
       .then(res => {
         const entries = res.data || [];
         const shelterEntries = entries.filter((e: any) => Number(e.shelter_id) === selectedShelterId);

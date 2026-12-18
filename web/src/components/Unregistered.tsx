@@ -34,8 +34,8 @@ export default function Unregistered() {
     const fetchData = async (lat: number | null, lng: number | null) => {
       try {
         const [entriesRes, sheltersRes] = await Promise.all([
-          axios.get('http://127.0.0.1:8000/api/unregistered'),
-          axios.get('http://127.0.0.1:8000/api/shelters')
+          axios.get('/unregistered'),
+          axios.get('/shelters')
         ]);
         
         let fetchedEntries = entriesRes.data || [];
@@ -91,7 +91,7 @@ export default function Unregistered() {
     e.preventDefault();
 
     try {
-      const res = await axios.post('http://127.0.0.1:8000/api/unregistered', {
+      const res = await axios.post('/unregistered', {
         shelter_id: shelter,
         people_count: peopleCount,
         notes: notes
@@ -117,7 +117,7 @@ export default function Unregistered() {
   const handleDelete = async (id: number) => {
     try {
 
-      await axios.delete(`http://127.0.0.1:8000/api/unregistered/${id}`);
+      await axios.delete(`/unregistered/${id}`);
 
       setEntries(entries.filter(e => e.id !== id));
 
@@ -132,7 +132,7 @@ export default function Unregistered() {
 
     try {
 
-      await axios.put(`http://127.0.0.1:8000/api/unregistered/${id}`, {
+      await axios.put(`/unregistered/${id}`, {
         people_count: newCount
       });
 

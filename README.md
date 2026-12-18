@@ -174,7 +174,8 @@ php artisan serve
 ### Web
 
 ```bash
-npm install
+cp .env.example .env   # set VITE_API_URL to your Laravel API address
+npm install --legacy-peer-deps
 npm run dev
 ```
 
@@ -184,6 +185,22 @@ npm run dev
 npm install
 npx expo start
 ```
+
+### Tests
+
+The API tests need MySQL/MariaDB (some migrations do not run on SQLite):
+
+```bash
+cd backend
+DB_CONNECTION=mysql DB_DATABASE=shelter_test DB_USERNAME=root DB_PASSWORD= php artisan test
+```
+
+---
+
+## 🔐 Security
+
+- Web admin panel endpoints require a Sanctum Bearer token (`auth:sanctum`).
+- Endpoints used by the mobile family app remain public for now; the mobile app fetches only its own family (`/cards/by-code/{code}`).
 
 ---
 

@@ -32,8 +32,8 @@ export default function Notifications() {
       setError(null);
       console.log('Fetching notifications from backend...');
       const [notifRes, shelterRes] = await Promise.all([
-        axios.get('http://127.0.0.1:8000/api/notifications'),
-        axios.get('http://127.0.0.1:8000/api/shelters')
+        axios.get('/notifications'),
+        axios.get('/shelters')
       ]);
 
       console.log('Notifications Res:', notifRes.data);
@@ -75,7 +75,7 @@ export default function Notifications() {
     e.preventDefault();
     try {
       setSending(true);
-      const res = await axios.post('http://127.0.0.1:8000/api/notifications', {
+      const res = await axios.post('/notifications', {
         type: notifType,
         title,
         message,

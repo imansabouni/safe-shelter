@@ -30,8 +30,8 @@ export default function QRLogs() {
     const fetchData = async (lat: number | null, lng: number | null) => {
       try {
         const [sheltersRes, logsRes] = await Promise.all([
-          axios.get('http://127.0.0.1:8000/api/shelters'),
-          axios.get('http://127.0.0.1:8000/api/qr-logs')
+          axios.get('/shelters'),
+          axios.get('/qr-logs')
         ]);
         
         let fetchedShelters = sheltersRes.data.shelters;
