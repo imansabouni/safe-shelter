@@ -30,8 +30,8 @@ export default function QRLogs() {
     const fetchData = async (lat: number | null, lng: number | null) => {
       try {
         const [sheltersRes, logsRes] = await Promise.all([
-          axios.get('http://127.0.0.1:8000/api/shelters'),
-          axios.get('http://127.0.0.1:8000/api/qr-logs')
+          axios.get('/shelters'),
+          axios.get('/qr-logs')
         ]);
         
         let fetchedShelters = sheltersRes.data.shelters;
@@ -157,8 +157,8 @@ export default function QRLogs() {
           </div>
 
           {/* Bottom Row: Type Toggle (Giriş/Çıkış/QR) */}
-          <div className="flex justify-center py-8">
-            <div className="flex items-center px-12 py-6 rounded-full border border-gray-100 dark:border-slate-800 bg-gray-50/50 dark:bg-slate-800/30 shadow-sm">
+          <div className="m-segment-row flex justify-center py-8">
+            <div className="m-segment flex items-center px-12 py-6 rounded-full border border-gray-100 dark:border-slate-800 bg-gray-50/50 dark:bg-slate-800/30 shadow-sm">
               {['all', 'entry', 'exit', 'qr'].map((f) => (
                 <button
                   key={`type-btn-${f}`}
@@ -249,7 +249,7 @@ export default function QRLogs() {
 
       {/* Stats (Force side-by-side - Compact Style) - Hidden in QR Mode */}
       {filterType !== 'qr' && (
-        <div className="flex flex-row gap-4 overflow-x-auto pb-2">
+        <div className="m-qr-stats flex flex-row gap-4 overflow-x-auto pb-2">
           {/* Total Transactions */}
           <div className="flex-1 min-w-[200px] bg-white rounded-xl shadow-md border border-gray-100 p-6 transition-all">
             <div className="text-sm text-blue-600 mb-4 uppercase tracking-widest opacity-100" style={{ fontWeight: 900 }}>TOPLAM KAYITLAR</div>
@@ -281,7 +281,7 @@ export default function QRLogs() {
             <h3 className="text-xl font-black text-blue-600 dark:text-blue-400 uppercase tracking-[0.3em]">EN SON AKTİVİTE</h3>
           </div>
 
-          <table className="w-full">
+          <table className="m-cards w-full">
             <thead className="bg-gray-50/30 border-b border-gray-100">
               <tr>
                 <th className="px-4 py-3 text-[10px] font-bold text-black uppercase tracking-widest text-left">{t('type')}</th>

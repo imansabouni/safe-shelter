@@ -4,7 +4,9 @@ import "./index.css";
 import axios from 'axios';
 
 // ✅ Global Axios Config
-axios.defaults.baseURL = 'http://127.0.0.1:8000/api';
+// Same address the page was opened from, so it also works from a phone.
+// Vite forwards /api to the backend (see vite.config.ts). Set VITE_API_URL if the API is hosted elsewhere.
+axios.defaults.baseURL = import.meta.env.VITE_API_URL || '/api';
 const token = localStorage.getItem('token');
 if (token) {
   axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;

@@ -98,7 +98,7 @@ export default function Donations() {
 
       {/* 🧭 Centered Tabs - FULL WIDTH ELITE VERSION */}
       <div className="flex justify-center">
-        <div className="flex w-full bg-muted p-2 rounded-[2rem] border-2 border-border shadow-inner">
+        <div className="m-tabs flex w-full bg-muted p-2 rounded-[2rem] border-2 border-border shadow-inner">
           <button
             onClick={() => setActiveTab('money')}
             className={`flex-1 flex items-center justify-center gap-6 py-5 rounded-[1.5rem] text-xl font-black transition-all duration-300 ${activeTab === 'money' ? 'bg-background text-blue-600 shadow-2xl scale-[1.02] border border-border' : 'text-muted-foreground hover:text-foreground'}`}
@@ -118,7 +118,7 @@ export default function Donations() {
 
       {/* 📊 LARGE Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div className="bg-card p-10 rounded-3xl border border-border shadow-lg flex items-center gap-8 group hover:border-blue-500/30 transition-all">
+        <div className="m-donation-stat bg-card p-10 rounded-3xl border border-border shadow-lg flex items-center gap-8 group hover:border-blue-500/30 transition-all">
           <div className="w-20 h-20 bg-blue-500/10 text-blue-600 rounded-3xl flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-all duration-500 shadow-inner">
             {activeTab === 'money' ? <DollarSign className="w-10 h-10" /> : <Package className="w-10 h-10" />}
           </div>
@@ -136,7 +136,7 @@ export default function Donations() {
           </div>
         </div>
 
-        <div className="bg-card p-10 rounded-3xl border border-border shadow-lg flex items-center gap-8 group hover:border-red-500/30 transition-all">
+        <div className="m-donation-stat bg-card p-10 rounded-3xl border border-border shadow-lg flex items-center gap-8 group hover:border-red-500/30 transition-all">
           <div className="w-20 h-20 bg-red-500/10 text-red-600 rounded-2xl flex items-center justify-center group-hover:bg-red-600 group-hover:text-white transition-all duration-500 shadow-inner">
             <Heart className="w-10 h-10 fill-current" />
           </div>
@@ -164,7 +164,7 @@ export default function Donations() {
           </div>
         ) : (
           (activeTab === 'money' ? moneyDonations : supplyDonations).map((item: any) => (
-            <div key={item.id} className="bg-card border border-border rounded-[2rem] p-4 hover:shadow-2xl hover:border-blue-500/30 transition-all duration-500 flex items-center justify-between group shadow-sm">
+            <div key={item.id} className="m-donation bg-card border border-border rounded-[2rem] p-4 hover:shadow-2xl hover:border-blue-500/30 transition-all duration-500 flex items-center justify-between group shadow-sm">
               <div className="flex items-center flex-1 min-w-0">
                 <div className={`w-16 h-16 ${activeTab === 'money' ? 'bg-blue-600/10 text-blue-600' : 'bg-indigo-600/10 text-indigo-600'} rounded-2xl flex items-center justify-center font-black text-xl shrink-0 border border-border shadow-sm group-hover:rotate-[360deg] transition-transform duration-1000`}>
                   <User className="w-8 h-8" />
@@ -191,7 +191,7 @@ export default function Donations() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-12 shrink-0">
+              <div className="m-donation-side flex items-center gap-12 shrink-0">
                 <div className="hidden lg:flex flex-col items-end gap-1">
                   <div className="flex items-center gap-2 text-gray-400">
                     <Clock className="w-4 h-4" />

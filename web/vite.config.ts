@@ -1,9 +1,14 @@
 
-  import { defineConfig } from 'vite';
+  import { defineConfig, loadEnv } from 'vite';
   import react from '@vitejs/plugin-react-swc';
   import path from 'path';
 
-  export default defineConfig({
+  export default defineConfig(({ mode }) => {
+    // Where the Laravel backend runs on this computer. Override with API_PROXY_TARGET in .env.local.
+    const apiTarget = loadEnv(mode, process.cwd(), '').API_PROXY_TARGET || 'http://127.0.0.1:8000';
+    const proxy = { '/api': { target: apiTarget, changeOrigin: true } };
+
+    return {
     plugins: [react()],
     resolve: {
       dedupe: ['react', 'react-dom'],
@@ -56,9 +61,16 @@
     },
     server: {
       port: 3001,
+      proxy,
       open: true,
       watch: {
         usePolling: true,
       },
     },
+    preview: {
+      port: 3001,
+      strictPort: true,
+      proxy,
+    },
+    };
   });

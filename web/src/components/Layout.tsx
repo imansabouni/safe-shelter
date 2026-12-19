@@ -13,8 +13,11 @@ interface LayoutProps {
   children: ReactNode;
 }
 
+// Below this width the menu opens over the page instead of beside it.
+const isPhone = () => window.innerWidth < 768;
+
 export default function Layout({ children }: LayoutProps) {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() => !isPhone());
   const [langOpen, setLangOpen] = useState(false);
   const { user, logout } = useAuth();
   const { t, language, setLanguage } = useLanguage();
@@ -93,7 +96,8 @@ export default function Layout({ children }: LayoutProps) {
     <div className="min-h-screen bg-background text-foreground flex font-sans transition-colors duration-300">
 
       {/* Sidebar - FORCED LIGHT MODE */}
-      <aside className={`bg-card border-r border-border shadow-[4px_0_24px_rgba(0,0,0,0.01)] transition-all duration-300 flex flex-col ${sidebarOpen ? 'w-80 opacity-100' : 'w-0 opacity-0 overflow-hidden'}`}>
+      {sidebarOpen && <div className="layout-backdrop" onClick={() => setSidebarOpen(false)} />}
+      <aside className={`layout-sidebar ${sidebarOpen ? '' : 'layout-sidebar-closed'} bg-card border-r border-border shadow-[4px_0_24px_rgba(0,0,0,0.01)] transition-all duration-300 flex flex-col ${sidebarOpen ? 'w-80 opacity-100' : 'w-0 opacity-0 overflow-hidden'}`}>
         <div className="p-6 flex items-center justify-between">
           <div className="flex items-center gap-6">
             <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/30">
@@ -120,7 +124,10 @@ export default function Layout({ children }: LayoutProps) {
             return (
               <button
                 key={item.path}
-                onClick={() => navigate(item.path)}
+                onClick={() => {
+                  navigate(item.path);
+                  if (isPhone()) setSidebarOpen(false);
+                }}
                 className={`w-full flex items-center gap-6 px-6 py-4 rounded-2xl transition-all duration-300 sidebar-item-hover ${active
                   ? 'bg-blue-600/10 border-l-4 border-blue-600'
                   : 'text-gray-500'
@@ -161,11 +168,16 @@ export default function Layout({ children }: LayoutProps) {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col ">
+      <div className="layout-main flex-1 flex flex-col ">
         {/* Top Navbar - Clean White Background */}
-        <header className="h-20 bg-card shadow-[0_1px_5px_rgba(0,0,0,0.02)] flex items-center justify-between px-12 border-b border-border">
-          <div className=''></div>            <h2 
-              className="ml-6 text-xl font-black text-black uppercase tracking-tight whitespace-nowrap"
+        <header className="layout-header h-20 bg-card shadow-[0_1px_5px_rgba(0,0,0,0.02)] flex items-center justify-between px-12 border-b border-border">
+          {sidebarOpen ? <div></div> : (
+            <button onClick={() => setSidebarOpen(true)} aria-label="Menü" className="layout-menu-button p-2 rounded-xl text-gray-500">
+              <Menu className="w-6 h-6" />
+            </button>
+          )}
+            <h2 
+              className="layout-welcome ml-6 text-xl font-black text-black uppercase tracking-tight whitespace-nowrap"
               style={{ textShadow: '0.4px 0 0 currentColor, -0.4px 0 0 currentColor' }}
             >
               {t('welcome')} <span className="text-blue-600">{user?.username}</span> &nbsp; 
@@ -176,7 +188,7 @@ export default function Layout({ children }: LayoutProps) {
               </span>
             </h2>
 
-          <div className="mr-12 flex items-center gap-4">
+          <div className="layout-actions mr-12 flex items-center gap-4">
             {/* Minimalist Theme Cycle */}
             <button
               onClick={toggleTheme}
@@ -218,7 +230,7 @@ export default function Layout({ children }: LayoutProps) {
         </header>
 
         {/* PAGE CONTENT - FORCED WHITE */}
-        <main className="flex-1 p-8 overflow-y-auto bg-background transition-colors duration-300">
+        <main className="layout-content flex-1 p-8 overflow-y-auto bg-background transition-colors duration-300">
           <div className="max-w-7xl mx-auto">
             {children}
           </div>

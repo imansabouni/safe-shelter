@@ -28,7 +28,7 @@ export default function Emergency() {
 
   const fetchData = () => {
     axios
-      .get("http://127.0.0.1:8000/api/help-requests")
+      .get("/help-requests")
       .then((res) => {
         // Enforce sorting: Pending (1) -> In Progress (2) -> Resolved (3)
         const sortedData = [...res.data.data.data].sort((a, b) => {
@@ -59,7 +59,7 @@ export default function Emergency() {
     fetchData();
 
     // Fetch cards to resolve IDs to names
-    axios.get('http://127.0.0.1:8000/api/cards')
+    axios.get('/cards')
       .then(res => {
         const cards = res.data || [];
         const newMembersMap: Record<number, string> = {};
@@ -101,11 +101,11 @@ export default function Emergency() {
 
   try {
     if (newStatus === "resolved") {
-      await axios.delete("http://localhost:8000/api/help-requests/" + id);
+      await axios.delete("/help-requests/" + id);
       console.log("SUCCESSFULLY DELETED FROM BACKEND");
     } else {
       const response = await axios.put(
-        "http://localhost:8000/api/help-requests/" + id,
+        "/help-requests/" + id,
         { status: newStatus },
         {
           headers: {
@@ -519,7 +519,7 @@ export default function Emergency() {
   return (
     <div className="min-h-screen bg-gray-50/50">
       {/* Sticky Filter & Header Section */}
-      <div className="sticky top-0 z-40 bg-gray-50/95 backdrop-blur-md border-b border-gray-200 shadow-sm p-8 space-y-8">
+      <div className="m-static sticky top-0 z-40 bg-gray-50/95 backdrop-blur-md border-b border-gray-200 shadow-sm p-8 space-y-8">
         <div className="flex justify-between items-center flex-wrap gap-4">
           <div>
             <h1 className="text-3xl font-bold text-gray-900 mb-2 leading-none uppercase italic">{t('emergency_management')}</h1>
@@ -606,7 +606,7 @@ function RequestCard({ request, index, membersMap, cardsMap, handleStatusUpdate,
 
   return (
     <div className="bg-white border border-gray-100 rounded-xl p-4 hover:border-blue-400 hover:shadow-xl transition-all duration-300">
-      <div className="flex items-center gap-6">
+      <div className="m-request flex items-center gap-6">
         
         {/* 1. Icon */}
         <div className={`shrink-0 p-3.5 rounded-xl bg-gray-50 border border-gray-100 ${getTypeColor(request.type)}`}>
@@ -614,7 +614,7 @@ function RequestCard({ request, index, membersMap, cardsMap, handleStatusUpdate,
         </div>
 
         {/* 2. Identity & Status */}
-        <div className="shrink-0 w-48 min-w-0">
+        <div className="m-request-who shrink-0 w-48 min-w-0">
           <h3 className="text-lg font-black text-black truncate uppercase leading-tight mb-1" title={requesterName}>
             {index}. {requesterName}
           </h3>
@@ -625,7 +625,7 @@ function RequestCard({ request, index, membersMap, cardsMap, handleStatusUpdate,
         </div>
 
         {/* 3. The NOTE (Flexible but wide) */}
-        <div className="flex-1 min-w-0">
+        <div className="m-full flex-1 min-w-0">
           <div className="text-sm font-semibold text-gray-600 bg-gray-50 px-4 py-2.5 rounded-lg border border-gray-100/50 italic truncate" title={request.note}>
             &quot;{request.note}&quot;
           </div>
@@ -638,7 +638,7 @@ function RequestCard({ request, index, membersMap, cardsMap, handleStatusUpdate,
         </div>
 
         {/* 5. Respond Hub (Buttons) */}
-        <div className="shrink-0 flex items-center gap-2 border-l border-gray-100 pl-4 ml-2">
+        <div className="m-request-actions shrink-0 flex items-center gap-2 border-l border-gray-100 pl-4 ml-2">
           
           {request.status === 'in_progress' && label && (
             <div className={`px-2 py-1 rounded-md bg-yellow-50 ${colorClass} text-[9px] font-black uppercase tracking-tighter border border-yellow-100`}>

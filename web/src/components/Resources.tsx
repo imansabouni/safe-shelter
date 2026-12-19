@@ -4,7 +4,6 @@ import { Droplet, Pill, BedDouble, Apple, Building2, Plus, Activity, Check, Flam
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAuth } from '../contexts/AuthContext';
 
-axios.defaults.baseURL = 'http://127.0.0.1:8000/api';
 
 const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
   const R = 6371;
@@ -313,9 +312,9 @@ export default function Resources() {
     });
 
     if (hasCritical) {
-      return <span className="px-2.5 py-1 bg-red-100 text-red-700 text-[10px] font-black rounded-full animate-pulse border border-red-200 uppercase tracking-tighter self-center">⚠️ KRİTİK</span>;
+      return <span className="px-2.5 py-1 bg-red-100 text-red-700 whitespace-nowrap text-[10px] font-black rounded-full animate-pulse border border-red-200 uppercase tracking-tighter self-center">⚠️ KRİTİK</span>;
     }
-    return <span className="px-2.5 py-1 bg-green-100 text-green-700 text-[10px] font-black rounded-full border border-green-200 uppercase tracking-tighter self-center">✓ İYİ DURUM</span>;
+    return <span className="px-2.5 py-1 bg-green-100 text-green-700 whitespace-nowrap text-[10px] font-black rounded-full border border-green-200 uppercase tracking-tighter self-center">✓ İYİ DURUM</span>;
   };
 
   return (
@@ -342,7 +341,7 @@ export default function Resources() {
               className={`bg-white dark:bg-slate-900 rounded-xl shadow-xl border-2 border-slate-900 dark:border-white overflow-hidden`}
             >
               <div className="flex items-center justify-between px-4 py-3 bg-gray-50/50 border-b border-gray-100">
-                <div className="flex items-center gap-3">
+                <div className="m-resource-title flex items-center gap-3">
                   <div className="p-1.5 bg-blue-100 text-blue-600 rounded-lg"><Building2 className="w-4 h-4" /></div>
                   <h3 className="text-2xl font-semibold text-gray-900 uppercase tracking-tight">
                     {shelter.name}
@@ -353,7 +352,7 @@ export default function Resources() {
               </div>
 
               <div
-                className="p-4"
+                className="m-resources p-4"
                 style={{
                   display: 'grid',
                   gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',

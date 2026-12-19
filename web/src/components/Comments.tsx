@@ -49,7 +49,7 @@ export default function Comments() {
       try {
         setLoading(true);
         // Backend API
-        const res = await axios.get('http://127.0.0.1:8000/api/comments');
+        const res = await axios.get('/comments');
         // API response structure: res.data.data (Laravel style)
         const data = res.data.data || res.data || [];
 
