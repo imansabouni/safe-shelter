@@ -59,7 +59,8 @@
             "usesCleartextTraffic": true
           }
         }
-      ]
+      ],
+      "./plugins/withOfflineTiles"
     ],
     "experiments": {
       "typedRoutes": true,
