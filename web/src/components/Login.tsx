@@ -43,17 +43,17 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 flex items-center justify-center p-6 font-sans">
+    <div className="auth-page min-h-screen bg-slate-100 flex items-center justify-center p-6 font-sans">
 
       {/* ─── Outer Card ─── */}
       <div
-        className="flex rounded-3xl overflow-hidden shadow-2xl shadow-slate-400/25"
+        className="auth-card flex rounded-3xl overflow-hidden shadow-2xl shadow-slate-400/25"
         style={{ minHeight: '460px', width: '860px', flexShrink: 0 }}
       >
 
         {/* ── LEFT: Brand Panel (Fixed Width: 400px) ── */}
         <div
-          className="flex flex-col items-center justify-center relative p-12 overflow-hidden"
+          className="auth-brand flex flex-col items-center justify-center relative p-12 overflow-hidden"
           style={{ width: '400px', flexShrink: 0, background: 'linear-gradient(160deg, #1a3a8c 0%, #1a2f73 50%, #152560 100%)' }}
         >
           {/* Decorative circles */}
@@ -81,7 +81,7 @@ export default function Login() {
         </div>
 
         {/* ── RIGHT: Login Form ── */}
-        <div className="flex-1 bg-white flex items-start">
+        <div className="auth-form flex-1 bg-white flex items-start">
           <div className="w-8 flex-shrink-0" />
           <div className="flex-1 space-y-12 py-12">
             <div className="h-10" />

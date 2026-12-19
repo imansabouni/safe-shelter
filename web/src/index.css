@@ -2163,3 +2163,196 @@ html {
 .dark .sidebar-item-hover:hover {
   background-color: rgba(255, 255, 255, 0.08) !important;
 }
+
+/* Page layout on phones. Plain CSS because the utilities above are precompiled. */
+.layout-main {
+  min-width: 0;
+}
+
+.layout-backdrop,
+.layout-menu-button {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .layout-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2000; /* above Leaflet maps */
+    max-width: 85vw;
+  }
+
+  .layout-sidebar-closed {
+    visibility: hidden;
+    transform: translateX(-100%);
+  }
+
+  .layout-menu-button {
+    display: block;
+  }
+
+  .layout-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1999;
+    background: rgba(0, 0, 0, 0.45);
+  }
+
+  .layout-header {
+    padding-left: 12px;
+    padding-right: 12px;
+    gap: 8px;
+  }
+
+  .layout-welcome {
+    margin-left: 0;
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .layout-actions {
+    margin-right: 0;
+    gap: 6px;
+  }
+
+  .layout-actions button {
+    padding: 4px;
+  }
+
+  .layout-actions button > span {
+    display: none;
+  }
+
+  .layout-content {
+    padding: 12px;
+  }
+
+  .layout-content .p-8 {
+    padding: 12px;
+  }
+
+  /* Desktop rows are wider than a phone, so let them wrap. */
+  .layout-content .flex {
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .layout-content .flex > * {
+    max-width: 100%;
+  }
+
+  .layout-content .px-12 {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .layout-content .mx-8 {
+    margin-left: 4px;
+    margin-right: 4px;
+  }
+
+  .layout-content table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+/* Phone versions of single pages (m-* and auth-* classes do nothing on wider screens). */
+@media (max-width: 767px) {
+  .auth-page { padding: 16px; }
+  .auth-card { flex-direction: column; width: 100% !important; min-height: 0 !important; }
+  .auth-brand { width: 100% !important; padding: 28px 16px 20px; }
+  .auth-brand .h-16 { height: 24px; }
+  .auth-brand h1 { font-size: 16px; }
+  .auth-form { width: 100%; }
+  .auth-form > .w-8 { width: 20px; }
+  .auth-form > .flex-1 { display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 24px 0; }
+  .auth-form > .flex-1 > * { margin: 0; }
+  .auth-form > .flex-1 > [class^="h-"] { display: none; }
+  .auth-form h2 { font-size: 24px; }
+  .auth-form input { font-size: 16px; }
+
+  .m-hide { display: none !important; }
+  .m-static { position: static; }
+
+  .layout-content .max-w-7xl > div { padding-left: 0; padding-right: 0; }
+  .layout-content input,
+  .layout-content select,
+  .layout-content textarea { font-size: 16px; }
+  .layout-content :is([class*="text-[7px]"], [class*="text-[8px]"], [class*="text-[9px]"], [class*="text-[10px]"]) { font-size: 11px; }
+
+  .layout-content .m-two { grid-template-columns: 1fr 1fr; }
+  .layout-content .m-full { flex: 1 0 100%; }
+
+  /* Table rows become cards, so nothing is hidden behind sideways scrolling. */
+  .layout-content table.m-cards,
+  .m-cards tbody { display: block; }
+  .m-cards thead { display: none; }
+  .m-cards tr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px; }
+  .m-cards td { padding: 0; text-align: left; }
+  .m-cards td:first-child { flex: 1 0 100%; }
+
+  .m-segment-row { padding: 0; }
+  .layout-content .m-segment { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; padding: 6px; }
+  .layout-content .m-segment button { margin: 0; padding: 10px 0; font-size: 14px; letter-spacing: 0; transform: none; scale: 1; }
+  .layout-content .m-qr-stats { gap: 10px; }
+  .layout-content .m-qr-stats > * { flex: 1 1 40%; min-width: 0; padding: 14px; }
+  .layout-content .m-qr-stats > :first-child { flex-basis: 100%; }
+  .m-qr-stats .mb-4 { margin-bottom: 6px; }
+
+  .layout-content .m-tabs { flex-wrap: nowrap; width: 100%; padding: 4px; }
+  .layout-content .m-tabs button { flex: 1; flex-wrap: nowrap; justify-content: center; gap: 8px; padding: 10px 6px; font-size: 14px; scale: 1; }
+  .m-tabs button svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+  .layout-content .m-family-row { flex-wrap: nowrap; gap: 8px; padding: 14px; }
+  .layout-content .m-family-row > .flex { flex-wrap: nowrap; }
+  .m-family-row > :last-child { flex-shrink: 0; }
+  .m-family-row .w-4:empty { display: none; }
+  .m-family-row h3 { font-size: 15px; letter-spacing: 0; }
+
+  .layout-content .m-member,
+  .layout-content .m-member > .flex { flex-wrap: nowrap; }
+  .layout-content .m-member { padding: 12px; }
+  .m-member > :last-child { margin: 0 0 0 8px; gap: 8px; }
+  .m-member .truncate { white-space: normal; }
+
+  .layout-content .m-resource-title { gap: 8px; }
+  .m-resource-title h3 { font-size: 17px; }
+  .m-resources { grid-template-columns: 1fr 1fr !important; grid-template-rows: none !important; gap: 10px !important; padding: 10px; }
+  .layout-content .m-resources > * { min-width: 0; }
+
+  .layout-content .m-type { flex-wrap: nowrap; gap: 8px; padding: 12px 8px; }
+  .m-type span:last-child { min-width: 0; overflow-wrap: anywhere; }
+
+  .layout-content .m-donation-stat { flex-wrap: nowrap; gap: 16px; padding: 16px; }
+  .m-donation-stat > :first-child { width: 48px; height: 48px; flex-shrink: 0; }
+  .layout-content .m-donation-stat > :last-child { flex-direction: column; align-items: flex-start; }
+  .m-donation-stat .w-8:empty { display: none; }
+  .m-donation-stat h3 { font-size: 13px; letter-spacing: 0; }
+  .m-donation-stat p { font-size: 26px; }
+  .layout-content .m-donation,
+  .layout-content .m-donation > .flex { flex-wrap: nowrap; }
+  .m-donation > :first-child > :first-child { width: 44px; height: 44px; }
+  .m-donation .w-6:empty { width: 12px; }
+  .m-donation .w-8:empty { display: none; }
+  .layout-content .m-donation-side { flex-direction: column-reverse; align-items: flex-end; gap: 4px; }
+  .m-donation-side > * { min-width: 0; }
+  .m-donation-side > :first-child > .flex { display: none; }
+  .m-donation-side > :first-child > span { font-size: 13px; }
+  .m-donation-side svg { width: 26px; height: 26px; }
+
+  .layout-content .m-request { gap: 12px; }
+  .layout-content .m-request-who { flex: 1; width: auto; min-width: 0; }
+  .layout-content .m-request-actions { flex: 1 0 100%; border-left: 0; margin: 0; padding: 0; }
+  .layout-content .m-request-actions > .flex:last-child { flex-wrap: nowrap; width: 100%; gap: 10px; }
+  .m-request-actions button { padding: 12px 20px; font-size: 16px; letter-spacing: 0; }
+  .m-request-actions button.w-64 { flex: 1; width: auto; }
+  .m-request-actions button svg { width: 22px; height: 22px; }
+}

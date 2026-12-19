@@ -34,8 +34,8 @@ export default function SecondaryShelters() {
     try {
       setLoading(true);
       const [mainRes, secondaryRes] = await Promise.all([
-        axios.get('http://127.0.0.1:8000/api/shelters'),
-        axios.get('http://127.0.0.1:8000/api/secondary-shelters')
+        axios.get('/shelters'),
+        axios.get('/secondary-shelters')
       ]);
 
       if (mainRes.data.shelters && secondaryRes.data.success) {

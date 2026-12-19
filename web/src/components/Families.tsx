@@ -16,7 +16,7 @@ export default function Families() {
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
   useEffect(() => {
-    axios.get('http://127.0.0.1:8000/api/cards')
+    axios.get('/cards')
       .then(res => setFamilies(res.data || []))
       .catch(err => console.error('Error fetching cards:', err));
   }, []);
@@ -98,7 +98,7 @@ export default function Families() {
           </p>
         </div>
         <div className="flex justify-center">
-          <div className="flex items-center p-2 bg-gray-100/80 backdrop-blur-sm rounded-2xl border border-gray-200/50">
+          <div className="m-tabs flex items-center p-2 bg-gray-100/80 backdrop-blur-sm rounded-2xl border border-gray-200/50">
             <button
               onClick={() => setViewMode('families')}
               className={`flex items-center gap-3 px-8 py-3.5 rounded-xl text-sm font-bold transition-all duration-300 ${viewMode === 'families'
@@ -143,7 +143,7 @@ export default function Families() {
                 {/* Family Row / Compact Header */}
                 <div
                   onClick={() => toggleExpand(family.id)}
-                  className="flex items-center justify-between p-6 cursor-pointer select-none"
+                  className="m-family-row flex items-center justify-between p-6 cursor-pointer select-none"
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-4" />
@@ -184,7 +184,7 @@ export default function Families() {
                         return (
                           <div
                             key={index}
-                            className={`py-6 px-5 rounded-2xl border-2 bg-white flex items-center justify-between shadow-sm transition-all duration-300 hover:shadow-md ${isInside
+                            className={`m-member py-6 px-5 rounded-2xl border-2 bg-white flex items-center justify-between shadow-sm transition-all duration-300 hover:shadow-md ${isInside
                               ? 'border-green-100 ring-4 ring-green-50/10'
                               : 'border-gray-100 bg-gray-50/30'
                               }`}
@@ -257,7 +257,7 @@ export default function Families() {
             return (
               <div
                 key={index}
-                className={`py-6 px-5 rounded-2xl border-2 bg-white flex items-center justify-between shadow-sm transition-all duration-300 hover:shadow-md ${isInside
+                className={`m-member py-6 px-5 rounded-2xl border-2 bg-white flex items-center justify-between shadow-sm transition-all duration-300 hover:shadow-md ${isInside
                   ? 'border-green-100 ring-4 ring-green-50/20'
                   : 'border-gray-100 bg-gray-50/30'
                   }`}

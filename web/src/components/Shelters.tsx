@@ -57,8 +57,8 @@ export default function Shelters() {
     try {
       setSecondaryLoading(true);
       const [mainRes, secondaryRes] = await Promise.all([
-        axios.get("http://127.0.0.1:8000/api/shelters"),
-        axios.get('http://127.0.0.1:8000/api/secondary-shelters')
+        axios.get("/shelters"),
+        axios.get('/secondary-shelters')
       ]);
 
       // Main Shelters Formatting
@@ -165,7 +165,7 @@ export default function Shelters() {
     e.preventDefault();
     setIsLoading(true);
     try {
-      await axios.post("http://127.0.0.1:8000/api/shelters", {
+      await axios.post("/shelters", {
         ...newShelter,
         capacity_total: parseInt(newShelter.capacity_total),
         lat: newShelter.lat ? parseFloat(newShelter.lat) : null,
@@ -197,7 +197,7 @@ export default function Shelters() {
     const newStatus = currentShelter.status === 'open' ? 'closed' : 'open';
 
     try {
-      await axios.put(`http://127.0.0.1:8000/api/shelters/${id}`, {
+      await axios.put(`/shelters/${id}`, {
         status: newStatus
       });
 
@@ -224,7 +224,7 @@ export default function Shelters() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="m-two grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-white rounded-xl shadow p-4 text-center">
           <div className="text-2xl font-bold text-gray-900">{shelters.length}</div>
           <div
@@ -250,7 +250,7 @@ export default function Shelters() {
       </h2>
       <div className="bg-white rounded-2xl shadow-lg w-full overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="m-cards w-full text-sm">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
                 <th className="px-3 py-2 text-left text-sm font-semibold text-gray-700">{t('shelter_name')}</th>
@@ -340,13 +340,13 @@ export default function Shelters() {
         <div className="bg-white dark:bg-slate-900 rounded-2xl border-2 border-slate-900 dark:border-white shadow-xl mb-12 mt-6 overflow-hidden transition-all duration-300">
           {/* Top Filter Area */}
           <div className="flex flex-row items-center p-6 gap-5 border-b border-gray-100 dark:border-slate-800 bg-gray-50/30 dark:bg-slate-800/20">
-            <div className="pl-2 shrink-0">
+            <div className="m-hide pl-2 shrink-0">
               <div className="w-14 h-14 bg-white dark:bg-slate-900 rounded-full flex items-center justify-center shadow-sm border border-gray-100 dark:border-slate-700">
                 <Search className="w-7 h-7 text-blue-600" />
               </div>
             </div>
 
-            <div className="w-8" /> {/* SPACER DIV */}
+            <div className="m-hide w-8" /> {/* SPACER DIV */}
 
             <div className="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pr-4">
               <div className="flex-1">
@@ -396,7 +396,7 @@ export default function Shelters() {
                               <div className="w-10 h-10 bg-green-50 dark:bg-green-600/10 rounded-xl flex items-center justify-center group-hover:bg-green-600 transition-all duration-300 shadow-sm border border-transparent dark:border-green-500/10">
                                 <MapPin className="w-5 h-5 text-green-600 group-hover:text-white transition-colors" />
                               </div>
-                              <div className="w-8" /> {/* SPACER DIV */}
+                              <div className="m-hide w-8" /> {/* SPACER DIV */}
                               <div>
                                 <h4 className="font-black text-gray-900 dark:text-white text-base tracking-tight group-hover:text-blue-600 transition-colors uppercase"
                                   style={{ textShadow: '0.4px 0 0 currentColor, -0.4px 0 0 currentColor' }}>

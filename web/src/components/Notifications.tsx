@@ -32,8 +32,8 @@ export default function Notifications() {
       setError(null);
       console.log('Fetching notifications from backend...');
       const [notifRes, shelterRes] = await Promise.all([
-        axios.get('http://127.0.0.1:8000/api/notifications'),
-        axios.get('http://127.0.0.1:8000/api/shelters')
+        axios.get('/notifications'),
+        axios.get('/shelters')
       ]);
 
       console.log('Notifications Res:', notifRes.data);
@@ -75,7 +75,7 @@ export default function Notifications() {
     e.preventDefault();
     try {
       setSending(true);
-      const res = await axios.post('http://127.0.0.1:8000/api/notifications', {
+      const res = await axios.post('/notifications', {
         type: notifType,
         title,
         message,
@@ -118,7 +118,7 @@ export default function Notifications() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-bold text-gray-900 mb-1">{t('notification_management')}</h1>
-            <p className="text-gray-500 font-black uppercase tracking-widest">{t('loading')}</p>
+            <p className="text-gray-500 font-black uppercase tracking-widest">{t('notification_desc')}</p>
           </div>
         </div>
 
@@ -143,7 +143,7 @@ export default function Notifications() {
                         key={type.id}
                         type="button"
                         onClick={() => setNotifType(type.id)}
-                        className={`flex items-center gap-3 px-4 py-7 rounded-xl border-2 transition-all duration-300 w-full text-left group ${notifType === type.id
+                        className={`m-type flex items-center gap-3 px-4 py-7 rounded-xl border-2 transition-all duration-300 w-full text-left group ${notifType === type.id
                           ? `border-${type.color}-500 bg-${type.color}-50 shadow-sm`
                           : 'border-gray-50 bg-gray-50/30 hover:bg-white hover:border-gray-200'
                           }`}
