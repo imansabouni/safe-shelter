@@ -1,13 +1,2 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-  <!-- Mavi Arka Plan (Gökyüzü/Güven) -->
-  <circle cx="60" cy="60" r="56" fill="#3b82f6" />
-  
-  <!-- Kırmızı Çatı (Sığınak) -->
-  <path d="M16 66 L60 26 L104 66" fill="none" stroke="#ef4444" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-  
-  <!-- Beyaz Bina Gövdesi -->
-  <rect x="26" y="60" width="68" height="46" fill="#ffffff" rx="6"/>
-  
-  <!-- Yeşil Yardım/Güvenlik Haçı -->
-  <path d="M60 74 v18 M51 83 h18" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="bg" x1="0.3" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="#1a3a8c"/><stop offset=".5" stop-color="#1a2f73"/><stop offset="1" stop-color="#152560"/></linearGradient>
+<linearGradient id="disc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a7ef5"/><stop offset="1" stop-color="#2b5ce6"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="url(#disc)" stroke="#fff" stroke-opacity=".25" stroke-width=".8"/><g transform="translate(23.119999999999997 23.119999999999997) scale(2.24)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></g></svg>
