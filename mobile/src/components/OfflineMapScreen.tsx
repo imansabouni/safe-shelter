@@ -14,6 +14,7 @@ import {
 import MapView, { LocalTile, Marker, Polyline } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
+import { getLocationStatusLabel, LocationStatus } from '../utils/locationStatus';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import PathFinder from 'geojson-path-finder';
@@ -115,6 +116,7 @@ export default function OfflineMapScreen({ navigation, route }: any) {
   const router = useRouter();
   const mapType = route?.params?.mapType || 'shelter'; // 'shelter' | 'school'
   const [userLocation, setUserLocation] = useState<{ latitude: number, longitude: number } | null>(null);
+  const [locationStatus, setLocationStatus] = useState<LocationStatus>('locating');
   const [selectedShelter, setSelectedShelter] = useState<any>(null);
   const [osrmRoute, setOsrmRoute] = useState<any[]>([]);
   const [osrmInstructions, setOsrmInstructions] = useState<any>(null);
@@ -125,20 +127,28 @@ export default function OfflineMapScreen({ navigation, route }: any) {
     (async () => {
       try {
         let { status } = await Location.requestForegroundPermissionsAsync();
-        if (status !== 'granted') return;
+        if (status !== 'granted') {
+          setLocationStatus('denied');
+          return;
+        }
 
         const enabled = await Location.hasServicesEnabledAsync();
         if (!enabled) {
           console.log('OfflineMapScreen: Location services are disabled.');
+          setLocationStatus('off');
           return;
         }
 
         subscription = await Location.watchPositionAsync(
           { accuracy: Location.Accuracy.BestForNavigation, distanceInterval: 2 },
-          (loc) => setUserLocation({ latitude: loc.coords.latitude, longitude: loc.coords.longitude })
+          (loc) => {
+            setUserLocation({ latitude: loc.coords.latitude, longitude: loc.coords.longitude });
+            setLocationStatus('ready');
+          }
         );
       } catch (err) {
         console.log('OfflineMapScreen watchPosition error:', err);
+        setLocationStatus('unavailable');
       }
     })();
     return () => subscription?.remove();
@@ -182,12 +192,13 @@ export default function OfflineMapScreen({ navigation, route }: any) {
 
   const rawPoints = mapType === 'school' ? rawSchools : rawShelters;
 
-  const getAllSheltersWithInfo = () => {
+  // distance is null while the user's position is unknown
+  const getAllSheltersWithInfo = (): { id: number; lat: number; lng: number; name: string; distance: number | null }[] => {
     if (!userLocation) {
       return rawPoints.map((s, index) => ({ 
         ...s, 
         name: (s as any).name || (mapType === 'school' ? `Okul ${index + 1}` : `Sığınak ${index + 1}`), 
-        distance: 0 
+        distance: null
       }));
     }
     return rawPoints.map(s => ({
@@ -201,15 +212,20 @@ export default function OfflineMapScreen({ navigation, route }: any) {
 
   const allShelters = getAllSheltersWithInfo();
   const top5Shelters = allShelters.slice(0, 5);
-  const top5Ids = top5Shelters.map(s => s.id);
+  // Without a position we cannot know which ones are nearest, so none is marked as such.
+  const top5Ids = userLocation ? top5Shelters.map(s => s.id) : [];
+  // Always computed from the current position, so it is right even if the position arrives after selecting.
+  const selectedDistance = userLocation && selectedShelter
+    ? calculateDistance(userLocation.latitude, userLocation.longitude, selectedShelter.lat, selectedShelter.lng)
+    : null;
   const mapCenter = mapType === 'school'
     ? { latitude: 41.0543, longitude: 28.5005 }
     : { latitude: 41.0083, longitude: 28.7800 };
 
   const isBetterShelterAvailable = () => {
-    if (!selectedShelter || allShelters.length === 0) return false;
-    const closestDist = allShelters[0].distance;
-    return selectedShelter.distance > closestDist + 0.05;
+    const closestDist = allShelters[0]?.distance ?? null;
+    if (selectedDistance === null || closestDist === null) return false;
+    return selectedDistance > closestDist + 0.05;
   };
 
   const renderStyledText = (text: string) => {
@@ -227,8 +243,7 @@ export default function OfflineMapScreen({ navigation, route }: any) {
 
 
   const handleSelectShelter = (shelter: any) => {
-    const shelterWithDist = { ...shelter, distance: userLocation ? calculateDistance(userLocation.latitude, userLocation.longitude, shelter.lat, shelter.lng) : 0 };
-    setSelectedShelter(shelterWithDist);
+    setSelectedShelter(shelter);
     if (userLocation) {
       const bearing = calculateBearingDegrees(userLocation.latitude, userLocation.longitude, shelter.lat, shelter.lng);
       mapRef.current?.animateCamera({ center: { latitude: userLocation.latitude, longitude: userLocation.longitude }, pitch: 90, zoom: 18, heading: bearing }, { duration: 1000 });
@@ -238,8 +253,8 @@ export default function OfflineMapScreen({ navigation, route }: any) {
   const resetView = () => mapRef.current?.animateCamera({ pitch: 0, heading: 0, zoom: 15 }, { duration: 1000 });
   
   let navInfo = null;
-  if (selectedShelter && userLocation) {
-    if (selectedShelter.distance < 0.02) {
+  if (selectedDistance !== null) {
+    if (selectedDistance < 0.02) {
       navInfo = { 
         main: mapType === 'school' ? "Okul Kapısındasınız." : "Sığınak Kapısındasınız.", 
         sub: mapType === 'school' ? "Güvenli okul alanına ulaştınız." : "Güvenli bölgeye ulaştınız.", 
@@ -250,7 +265,7 @@ export default function OfflineMapScreen({ navigation, route }: any) {
     } else {
       navInfo = {
         main: "Rota hesaplanıyor...",
-        sub: `Mesafe: ${(selectedShelter.distance * 1000).toFixed(0)}m`,
+        sub: `Mesafe: ${(selectedDistance * 1000).toFixed(0)}m`,
         icon: <ArrowRightCircle size={24} color="#FFF" />
       };
     }
@@ -431,7 +446,9 @@ export default function OfflineMapScreen({ navigation, route }: any) {
               <TouchableOpacity key={s.id} style={[styles.shelterCard, { backgroundColor: colors.surface, borderColor: selectedShelter?.id === s.id ? colors.primary : colors.border }]} onPress={() => handleSelectShelter(s)}>
                 <LucideMap size={18} color={selectedShelter?.id === s.id ? colors.primary : colors.textSecondary} />
                 <Text style={[styles.shelterName, { color: colors.text }]}>{s.name}</Text>
-                <Text style={[styles.shelterDist, { color: colors.primary }]}>{(s.distance || 0).toFixed(2)} km</Text>
+                <Text style={[styles.shelterDist, { color: colors.primary }]}>
+                  {s.distance !== null ? `${s.distance.toFixed(2)} km` : getLocationStatusLabel(locationStatus)}
+                </Text>
               </TouchableOpacity>
             ))}
           </ScrollView>

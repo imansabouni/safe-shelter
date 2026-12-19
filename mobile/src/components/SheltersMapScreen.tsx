@@ -31,6 +31,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import api from '../api/api';
 import { useTheme } from '../context/ThemeContext';
+import { getLocationStatusLabel, LocationStatus } from '../utils/locationStatus';
 import { UserData } from '../types/user';
 import { calculateDistance, estimateRoadDistance, formatDistanceDisplay } from '../utils/geoUtils';
 
@@ -54,7 +55,6 @@ interface Shelter {
   id: number;
   name: string;
   type: 'main' | 'secondary';
-  distance: string;
   capacity: number;
   currentOccupancy: number;
   status: 'open' | 'full' | 'closed';
@@ -93,6 +93,7 @@ export default function SheltersMapScreen({
     { id: 'f3', name: 'Mert Demir', lat: 41.025, lng: 29.015, status: 'inside' }
   ]);
   const [userLocation, setUserLocation] = useState<Location.LocationObjectCoords | null>(null);
+  const [locationStatus, setLocationStatus] = useState<LocationStatus>('locating');
   const latestUserLocation = useRef<Location.LocationObjectCoords | null>(null);
   const hasZoomedToUser = useRef(false);
   const [mapRegion, setMapRegion] = useState({
@@ -174,6 +175,7 @@ export default function SheltersMapScreen({
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
+        setLocationStatus('denied');
         Alert.alert(
           'Konum İzni',
           'Harita üzerinde kendinizi görebilmek için konum izni vermeniz gerekmektedir.',
@@ -185,6 +187,7 @@ export default function SheltersMapScreen({
       const enabled = await Location.hasServicesEnabledAsync();
       if (!enabled) {
         console.log('SheltersMapScreen: Location services are disabled.');
+        setLocationStatus('off');
         Alert.alert(
           'Konum Servisleri Kapalı',
           'Haritada kendinizi görebilmek için lütfen cihazınızın konum servislerini (GPS) etkinleştirin.',
@@ -199,6 +202,7 @@ export default function SheltersMapScreen({
       
       const coords = location.coords;
       setUserLocation(coords);
+      setLocationStatus('ready');
       latestUserLocation.current = coords;
 
       const targetRegion = {
@@ -215,6 +219,7 @@ export default function SheltersMapScreen({
       zoomToUserLocation(coords);
     } catch (err) {
       console.log('Error getting location:', err);
+      setLocationStatus('unavailable');
     }
   };
 
@@ -248,7 +253,6 @@ export default function SheltersMapScreen({
         id: s.id,
         name: s.name || 'İsimsiz Sığınak',
         type: 'main',
-        distance: '0 km',
         capacity: s.capacity?.total || 0,
         currentOccupancy: (s.capacity?.current || 0) + 100,
         status: s.status?.key === 'open' ? 'open' : (s.status?.key === 'full' ? 'full' : 'closed'),
@@ -272,7 +276,6 @@ export default function SheltersMapScreen({
           id: s.id + 2000, // ID çakışmaması için daha yüksek offset
           name: s.name || 'Güvenli Yer',
           type: 'secondary',
-          distance: '0 km',
           capacity: parseInt(s.capacity?.total || s.capacity || 500),
           currentOccupancy: parseInt(s.capacity?.current || 0),
           status: determinedStatus,
@@ -443,7 +446,7 @@ export default function SheltersMapScreen({
                 const straightDist = userLocation ? calculateDistance(userLocation.latitude, userLocation.longitude, shelter.lat, shelter.lng) : null;
                 const roadDist = straightDist !== null ? estimateRoadDistance(straightDist) : null;
 
-                const distText = roadDist !== null ? formatDistanceDisplay(roadDist) : shelter.distance;
+                const distText = roadDist !== null ? formatDistanceDisplay(roadDist) : getLocationStatusLabel(locationStatus, language);
 
                 return (
                   <TouchableOpacity
@@ -544,7 +547,7 @@ export default function SheltersMapScreen({
                     <Text style={[styles.modalStatValue, { color: colors.text }]}>
                       {userLocation ? (
                         formatDistanceDisplay(estimateRoadDistance(calculateDistance(userLocation.latitude, userLocation.longitude, selectedShelter.lat, selectedShelter.lng)))
-                      ) : selectedShelter.distance}
+                      ) : getLocationStatusLabel(locationStatus, language)}
                     </Text>
                   </View>
                   {selectedShelter.type === 'main' && (
